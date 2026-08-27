@@ -27,7 +27,7 @@ namespace Summarize.IO.Controllers
 
             file.Position = 0;
 
-            var result = await _summarizer.Summarize(file, cancellationToken);
+            var result = await _summarizer.Summarize(file, document.FileName, cancellationToken);
 
             return Ok(result);
         }

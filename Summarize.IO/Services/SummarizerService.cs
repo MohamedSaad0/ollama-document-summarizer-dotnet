@@ -1,4 +1,5 @@
 ﻿using Summarize.IO.DTOs;
+using DocumentFormat.OpenXml.Packaging;
 using Summarize.IO.Interfaces;
 using Summarize.IO.Models;
 
@@ -12,11 +13,26 @@ namespace Summarize.IO.Services
         {
             _httpClient = httpClient;
         }
-        public async Task<Summary> Summarize(Stream fileStream, CancellationToken cancellationToken)
+
+        public async Task<Summary> Summarize(Stream fileStream, string fileName ,CancellationToken cancellationToken)
         {
-            // Reading the text from the uploaded file stream
-            using var reader = new StreamReader(fileStream);
-            var documentText = await reader.ReadToEndAsync(cancellationToken);
+
+            string documentText = string.Empty;
+
+            if (fileName.EndsWith(".docx", StringComparison.OrdinalIgnoreCase))
+            {
+                documentText = ExtractTextFromDocx(fileStream);
+            }
+            else if (fileName.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+            {
+                using var reader = new StreamReader(fileStream);
+                documentText = await reader.ReadToEndAsync(cancellationToken);
+            }
+            else
+            {
+                return new Summary { Content = "Unsupported file format." };
+            }
+
 
             if (string.IsNullOrWhiteSpace(documentText))
             {
@@ -34,7 +50,7 @@ namespace Summarize.IO.Services
 
             // Sending the request to Ollama
             var response = await _httpClient.PostAsJsonAsync("/api/generate", requestPayload, cancellationToken);
-                response.EnsureSuccessStatusCode();
+            response.EnsureSuccessStatusCode();
 
             // Deserializing the Json resp into the DTO
             var result = await response.Content.ReadFromJsonAsync<OllamaGenerateResponse>(cancellationToken: cancellationToken);
@@ -49,5 +65,14 @@ namespace Summarize.IO.Services
             };
         }
 
+        private string ExtractTextFromDocx(Stream fileStream)
+        {
+            // Opening the doc in read-only mode
+            using var wordDocument = WordprocessingDocument.Open(fileStream, false);
+
+            var body = wordDocument.MainDocumentPart?.Document.Body;
+
+            return body?.InnerText ?? string.Empty;
+        }
     }
 }
