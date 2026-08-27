@@ -32,5 +32,5 @@ This project serves as a proof-of-concept for AI integration, robust HTTP client
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/YOUR_GITHUB_USERNAME/ollama-document-summarizer-dotnet.git](https://github.com/YOUR_GITHUB_USERNAME/ollama-document-summarizer-dotnet.git)
+   git clone [https://github.com/MohamedSaad0/ollama-document-summarizer-dotnet.git](https://github.com/MohamedSaad0/ollama-document-summarizer-dotnet.git)
    cd ollama-document-summarizer-dotnet
