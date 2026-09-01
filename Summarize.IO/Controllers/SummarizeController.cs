@@ -16,20 +16,39 @@ namespace Summarize.IO.Controllers
             _summarizer = summarizer;
         }
 
-        [HttpPost]
+        // POST: /api/summarize/buffered
+        [HttpPost("buffered")]
         public async Task<IActionResult> GetSummary(IFormFile document, CancellationToken cancellationToken)
         {
-          using MemoryStream file = new();
+            using MemoryStream file = new();
 
             await document.CopyToAsync(file, cancellationToken);
 
             // Reset stream position before reading it
+            
+            file.Position = 0;
+
+            var ext = Path.GetExtension(document.FileName);
+
+            var result = await _summarizer.SummarizeAsync(file, ext, cancellationToken);
+
+            return Ok(result);
+        }
+
+        // Post: /api/summarize/stream
+        [HttpPost("stream")]
+        public IAsyncEnumerable<string> GetSummaryStream(IFormFile document, CancellationToken cancellationToken)
+        {
+            var file = new MemoryStream();
+
+            // Synchronous copy because iterator methods cannot easily await before yielding
+            document.CopyTo(file);
 
             file.Position = 0;
 
-            var result = await _summarizer.Summarize(file, document.FileName, cancellationToken);
+            var ext = Path.GetExtension(document.FileName);
+            return _summarizer.SummarizeStreamAsync(file, ext, cancellationToken);
 
-            return Ok(result);
         }
     }
 }

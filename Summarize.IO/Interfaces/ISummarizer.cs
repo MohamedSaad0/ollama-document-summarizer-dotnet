@@ -4,6 +4,8 @@ namespace Summarize.IO.Interfaces
 {
     public interface ISummarizer
     {
-        public Task<Summary> Summarize(Stream stream, string fileName, CancellationToken cancellationToken);
+        Task<Summary> SummarizeAsync(Stream stream, string fileName, CancellationToken cancellationToken);
+
+        IAsyncEnumerable<string> SummarizeStreamAsync(Stream stream, string fileName, CancellationToken cancellationToken);
     }
 }
